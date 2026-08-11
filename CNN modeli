@@ -1,0 +1,37 @@
+import tensorflow as tf
+from tensorflow.keras import datasets, layers, models
+import matplotlib.pyplot as plt
+
+# 1. Dataset-i Yükləyirik (MNIST əl yazısı rəqəmləri)
+(X_train, y_train), (X_test, y_test) = datasets.mnist.load_data()
+
+# Piksel dəyərlərini 0-1 aralığına gətiririk (Normalizasiya)
+X_train, X_test = X_train / 255.0, X_test / 255.0
+
+# 2. CNN (Convolutional Neural Network) Modelinin Qurulması
+model = models.Sequential([
+    # Konvolyusiya qatı (Şəkildəki xətləri və formaları tutur)
+    layers.Conv2D(32, (3, 3), activation='relu', input_shape=(28, 28, 1)),
+    layers.MaxPooling2D((2, 2)),
+    
+    layers.Conv2D(64, (3, 3), activation='relu'),
+    layers.MaxPooling2D((2, 2)),
+    
+    # Şəkli düz massivə çevirib tam bağlı neyron qatına veririk
+    layers.Flatten(),
+    layers.Dense(64, activation='relu'),
+    layers.Dense(10, activation='softmax') # 0-9 arası 10 rəqəm klasifikasiyası
+])
+
+# 3. Modelin Kompilyasiyası
+model.compile(optimizer='adam',
+              loss='sparse_categorical_crossentropy',
+              metrics=['accuracy'])
+
+# 4. Modeli Öyrədirik (5 Epochs)
+print("CNN Modeli şəkillər üzərində təlim keçir...")
+model.fit(X_train, y_train, epochs=5, validation_data=(X_test, y_test))
+
+# 5. Test Dəqiqliyi
+test_loss, test_acc = model.evaluate(X_test, y_test, verbose=2)
+print(f"\nModelin Test Dəqiqliyi: {test_acc * 100:.2f}%")
